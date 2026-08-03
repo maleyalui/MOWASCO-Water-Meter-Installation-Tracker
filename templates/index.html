@@ -1,0 +1,17 @@
+{% extends "layout.html" %}
+{% block title %}Home - MOWASCO Tracker{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+    <h1 class="display-5 fw-bold">Welcome to the Water Meter Installation Tracker</h1>
+    <p class="lead text-muted mt-3">
+        Register, assign, and track water meter installation requests
+        from submission to completion — all in one place.
+    </p>
+
+    <div class="d-flex justify-content-center gap-3 mt-4">
+        <a href="{{ url_for('new_request') }}" class="btn btn-primary btn-lg">New Installation Request</a>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-primary btn-lg">Dashboard</a>
+    </div>
+</div>
+{% endblock %}
