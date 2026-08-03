@@ -3,19 +3,41 @@ app.py
 ------
 This is the main Flask application file. It contains all the ROUTES
 (the URLs a user can visit) for the Water Meter Installation Tracker.
+
 """
 
+import os
 from datetime import datetime
+from dotenv import load_dotenv
 from flask import Flask, render_template, request, redirect, url_for, flash
 from models import db, InstallationRequest
+
+# Load variables from a local .env file (if one exists). This is where
+# your Supabase connection string and secret key live - see .env.example.
+load_dotenv()
 
 app = Flask(__name__)
 
 # Needed so flash messages (the little success/error banners) work.
-app.config["SECRET_KEY"] = "dev-secret-key-change-this-later"
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "MOWASCO1234")
 
-# Tell Flask where the SQLite database file lives.
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///database.db"
+# Database connection.
+# - If a DATABASE_URL is set (e.g. your Supabase Postgres connection
+#   string), we use that - this is what production/deployment uses.
+# - Otherwise we fall back to a local SQLite file, which is handy for
+#   quick local testing without needing Supabase running.
+database_url = os.environ.get("DATABASE_URL", "sqlite:///database.db")
+
+# Supabase (and some hosts) sometimes give a URL starting with
+# "postgres://" but SQLAlchemy needs "postgresql://" - this line fixes
+# that automatically so you don't have to remember to edit it.
+if database_url.startswith("postgres://"):
+    database_url = database_url.replace("postgres://", "postgresql://", 1)
+
+if database_url.startswith("postgresql://"):
+    database_url = database_url.replace("postgresql://", "postgresql+psycopg://", 1)
+    
+app.config["SQLALCHEMY_DATABASE_URI"] = database_url
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 # Connect our db object (from models.py) to this app.
