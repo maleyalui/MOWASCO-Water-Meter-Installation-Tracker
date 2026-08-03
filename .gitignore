@@ -216,3 +216,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Database (local dev data - don't commit this)
+database.db
+*.db
