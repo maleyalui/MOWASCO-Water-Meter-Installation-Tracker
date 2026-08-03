@@ -1,0 +1,54 @@
+{% extends "layout.html" %}
+{% block title %}Edit Request - MOWASCO Tracker{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <h2 class="mb-4">Edit Installation Request #{{ entry.id }}</h2>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <h6 class="text-muted">Customer Details (read-only)</h6>
+                <p class="mb-1"><strong>{{ entry.customer_name }}</strong> — {{ entry.phone }}</p>
+                <p class="mb-1">{{ entry.address }}, {{ entry.area }}</p>
+                <p class="mb-0">Meter: {{ entry.meter_type }} | Connection: {{ entry.connection_type }}</p>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('update_request', request_id=entry.id) }}">
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="form-label">Assign Technician</label>
+                    <input type="text" name="technician" class="form-control" value="{{ entry.technician or '' }}">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-select">
+                        {% for choice in status_choices %}
+                            <option value="{{ choice }}" {% if entry.status == choice %}selected{% endif %}>{{ choice }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Installation / Scheduled Date</label>
+                    <input type="date" name="installation_date" class="form-control"
+                           value="{{ entry.installation_date.isoformat() if entry.installation_date else '' }}">
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Notes</label>
+                    <textarea name="notes" class="form-control" rows="3">{{ entry.notes or '' }}</textarea>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
